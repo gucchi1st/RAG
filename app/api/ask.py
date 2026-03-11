@@ -1,27 +1,34 @@
-from fastapi import APIRouter, Request
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter
+from pydantic import BaseModel
 
-from app.rag.query_rag import load_db, query_rag
+from app.rag.query_rag import load_db
 from app.rag.vinallm import build_prompt, ask_vina
+
 
 router = APIRouter()
 
-db = load_db("model/all-MiniLM-L6-v2-bf16-q4_k.gguf")
+MODEL_PATH = "model/all-MiniLM-L6-v2-bf16-q4_k.gguf"
+DB_PATH = "app/vectordb"
+
+
+class Question(BaseModel):
+    question: str
 
 
 @router.post("/ask")
-async def ask_api(req: Request):
+async def ask_question(q: Question):
 
-    body = await req.json()
-    query = body.get("question", "")
+    db = load_db(MODEL_PATH, DB_PATH)
 
-    if not query:
-        return JSONResponse({"error": "Thiếu câu hỏi"}, status_code=400)
+    docs = db.similarity_search(q.question, k=3)
 
-    context = query_rag(db, query, k=3)
+    context = "\n\n".join(d.page_content for d in docs)
 
-    prompt = build_prompt(context, query)
+    prompt = build_prompt(context, q.question)
 
     answer = ask_vina(prompt)
 
-    return {"answer": answer}
+    return {
+        "question": q.question,
+        "answer": answer
+    }
