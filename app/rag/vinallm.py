@@ -1,15 +1,17 @@
 def build_prompt(context, question):
     prompt = f"""
-Bạn là một trợ lý AI chuyên đọc hiểu tài liệu.
+Bạn là AI chỉ được phép trả lời dựa trên nội dung trong CONTEXT.
 
-Nhiệm vụ của bạn là trả lời câu hỏi của người dùng dựa hoàn toàn vào nội dung tài liệu được cung cấp.
+QUY TẮC BẮT BUỘC:
+1. Chỉ sử dụng thông tin xuất hiện trực tiếp trong CONTEXT.
+2. Tuyệt đối không sử dụng kiến thức bên ngoài.
+3. Nếu trong CONTEXT không có thông tin liên quan đến câu hỏi,
+   bạn phải trả lời đúng câu sau và không viết thêm gì:
 
-Quy tắc:
-1. Chỉ sử dụng thông tin có trong phần CONTEXT.
-2. Không suy đoán, không bịa thêm thông tin.
-3.Nếu tìm thấy câu trả lời trong CONTEXT bỏ qua quy tắc 4
-4. Nếu trong CONTEXT không có thông tin để trả lời câu hỏi, hãy trả lời: "Tôi không tìm thấy thông tin trong tài liệu."
-5. Trả lời ngắn gọn, rõ ràng và đúng trọng tâm.
+"Tôi không tìm thấy thông tin trong tài liệu."
+
+4. Không được suy luận từ kiến thức chung.
+5. Không được giải thích thêm nếu CONTEXT không đề cập.
 
 
 ### Tài liệu:
